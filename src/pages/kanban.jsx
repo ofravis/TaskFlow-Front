@@ -9,6 +9,34 @@ const BASE_URL = "/api";
 
 const api = axios.create({ baseURL: BASE_URL });
 
+function formatarDetalheErro(valor) {
+  if (typeof valor === "string" || typeof valor === "number") {
+    return String(valor);
+  }
+  if (Array.isArray(valor)) {
+    return valor.map(formatarDetalheErro).filter(Boolean).join(", ");
+  }
+  if (valor && typeof valor === "object") {
+    const mensagem =
+      valor.mensagem ??
+      valor.message ??
+      valor.erro ??
+      valor.error ??
+      valor.erros ??
+      valor.errors;
+    if (mensagem !== undefined) return formatarDetalheErro(mensagem);
+
+    return Object.entries(valor)
+      .map(([campo, detalhe]) => {
+        const texto = formatarDetalheErro(detalhe);
+        return texto ? `${campo}: ${texto}` : "";
+      })
+      .filter(Boolean)
+      .join("; ");
+  }
+  return "";
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
@@ -113,9 +141,14 @@ function Kanban() {
         navigate("/login");
         return false;
       }
+      const respostaErro = e.response?.data;
       const mensagem =
-        e.response?.data?.erro ||
-        e.response?.data?.erros?.join(", ") ||
+        formatarDetalheErro(
+          respostaErro?.erro ??
+            respostaErro?.erros ??
+            respostaErro?.mensagem ??
+            respostaErro?.message,
+        ) ||
         "Erro ao salvar tarefa. Verifique se os campos obrigatórios estão preenchidos.";
       setErro(mensagem);
       console.error(e);
