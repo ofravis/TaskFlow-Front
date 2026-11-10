@@ -1,5 +1,5 @@
 import styles from "./sidebar.module.css";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 import { NavLink, useNavigate } from "react-router";
 
 function Sidebar() {

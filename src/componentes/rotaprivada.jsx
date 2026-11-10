@@ -1,5 +1,5 @@
 import { Navigate } from "react-router";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 
 function RotaPrivada({ children }) {
   const { logado } = useAuth();

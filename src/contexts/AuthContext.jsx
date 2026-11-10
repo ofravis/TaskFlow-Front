@@ -1,29 +1,25 @@
-import { createContext, useContext, useState, useEffect } from "react";
-
-const AuthContext = createContext(null);
+import { useState } from "react";
+import AuthContext from "./auth-context";
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [logado, setLogado] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  const [user, setUser] = useState(() => {
     const token = localStorage.getItem("token");
     const usuarioSalvo = localStorage.getItem("usuario");
 
-    if (token) {
-      setLogado(true);
-      if (usuarioSalvo) {
-        try {
-          setUser(JSON.parse(usuarioSalvo));
-        } catch (e) {
-          console.error("Erro ao ler dados do utilizador:", e);
-        }
-      }
-    }
+    if (!token || !usuarioSalvo) return null;
 
-    setLoading(false);
-  }, []);
+    try {
+      return JSON.parse(usuarioSalvo);
+    } catch (e) {
+      console.error("Erro ao ler dados do utilizador:", e);
+      return null;
+    }
+  });
+  const [logado, setLogado] = useState(() =>
+    Boolean(localStorage.getItem("token")),
+  );
+
+  const loading = false;
 
   const login = (data) => {
     if (data?.token) {
@@ -50,12 +46,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth deve ser usado dentro de AuthProvider");
-  }
-  return context;
 }

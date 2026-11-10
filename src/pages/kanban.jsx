@@ -51,15 +51,17 @@ function Kanban() {
       }
     }
     carregarTarefas();
-  }, []);
+  }, [navigate]);
 
   function abrirModalCriar(coluna) {
+    setErro("");
     setTarefaEditando(null);
     setColunaAtiva(coluna);
     setModalAberto(true);
   }
 
   function abrirModalEditar(tarefa) {
+    setErro("");
     setTarefaEditando(tarefa);
     setModalAberto(true);
   }
@@ -105,10 +107,11 @@ function Kanban() {
       }
 
       fecharModal();
+      return true;
     } catch (e) {
       if (e.response?.status === 401) {
         navigate("/login");
-        return;
+        return false;
       }
       const mensagem =
         e.response?.data?.erro ||
@@ -116,6 +119,7 @@ function Kanban() {
         "Erro ao salvar tarefa. Verifique se os campos obrigatórios estão preenchidos.";
       setErro(mensagem);
       console.error(e);
+      return false;
     }
   }
 
@@ -313,13 +317,16 @@ function Kanban() {
         </div>
       </main>
 
-      <ModalTarefa
-        aberto={modalAberto}
-        onFechar={fecharModal}
-        onSalvar={salvarTarefa}
-        tarefa={tarefaEditando}
-        coluna={colunaAtiva}
-      />
+      {modalAberto && (
+        <ModalTarefa
+          aberto={modalAberto}
+          onFechar={fecharModal}
+          onSalvar={salvarTarefa}
+          tarefa={tarefaEditando}
+          coluna={colunaAtiva}
+          erro={erro}
+        />
+      )}
 
       <footer>
         <p>

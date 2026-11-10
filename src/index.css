@@ -353,7 +353,7 @@ footer {
 
 .kanban-quadro {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   align-items: flex-start;
   margin-top: 24px;
   padding-bottom: 32px;
@@ -363,10 +363,11 @@ footer {
 .kanban-coluna {
   flex: 1;
   min-width: 220px;
-  background-color: #1b2a3b;
-  border: 1px solid #1e3a5f;
-  border-radius: 8px;
-  padding: 12px;
+  background: linear-gradient(160deg, #1d2d40, #172435);
+  border: 1px solid #2a405b;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
 }
 
 .kanban-coluna-header {
@@ -375,7 +376,7 @@ footer {
   align-items: center;
   margin-bottom: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid #3a4b61;
 }
 
 .kanban-coluna-header h3 {

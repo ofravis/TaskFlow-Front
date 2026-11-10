@@ -8,37 +8,26 @@ function ModalTarefa({
   onSalvar,
   tarefa = null,
   coluna = "afazer",
+  erro = "",
 }) {
-  const [texto, setTexto] = useState("");
-  const [cep, setCep] = useState("");
-  const [cidade, setCidade] = useState("");
-  const [prioridade, setPrioridade] = useState("media");
-
-  useEffect(() => {
-    const cidadeInicial = tarefa?.cidade || tarefa?.localidade || "";
-    const cepInicial = tarefa?.cep || tarefa?.CEP || "";
-
-    setCep(cepInicial);
-    if (tarefa) {
-      setTexto(tarefa.texto);
-      setCidade(cidadeInicial);
-      setPrioridade(tarefa.prioridade);
-    } else {
-      setTexto("");
-      setCep("");
-      setCidade("");
-      setPrioridade("media");
-    }
-  }, [tarefa, aberto]);
+  const [texto, setTexto] = useState(() => tarefa?.texto || "");
+  const [cep, setCep] = useState(() => tarefa?.cep || tarefa?.CEP || "");
+  const [cidade, setCidade] = useState(
+    () => tarefa?.cidade || tarefa?.localidade || "",
+  );
+  const [prioridade, setPrioridade] = useState(
+    () => tarefa?.prioridade || "media",
+  );
+  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
     if (!aberto) return;
     function handleTecla(e) {
-      if (e.key === "Escape") onFechar();
+      if (e.key === "Escape" && !salvando) onFechar();
     }
     document.addEventListener("keydown", handleTecla);
     return () => document.removeEventListener("keydown", handleTecla);
-  }, [aberto, onFechar]);
+  }, [aberto, onFechar, salvando]);
 
   async function consultarCidade(cepDigitado) {
     if (cepDigitado.trim().length < 8) return;
@@ -52,26 +41,36 @@ function ModalTarefa({
     }
   }
 
-  function handleSalvar() {
-    if (texto.trim() === "") return;
+  async function handleSalvar() {
+    if (texto.trim() === "" || salvando) return;
 
-    onSalvar({
-      id: tarefa?.id,
-      texto,
-      cidade,
-      localidade: cidade,
-      cep,
-      CEP: cep,
-      prioridade,
-      coluna: tarefa?.coluna || coluna,
-    });
-    onFechar();
+    setSalvando(true);
+    try {
+      const resultado = await onSalvar({
+        id: tarefa?.id,
+        texto,
+        cidade,
+        localidade: cidade,
+        cep,
+        CEP: cep,
+        prioridade,
+        coluna: tarefa?.coluna || coluna,
+      });
+      if (resultado !== false) onFechar();
+    } finally {
+      setSalvando(false);
+    }
   }
 
   if (!aberto) return null;
 
   return (
-    <div className={styles.overlay} onClick={onFechar}>
+    <div
+      className={styles.overlay}
+      onClick={() => {
+        if (!salvando) onFechar();
+      }}
+    >
       <div className={styles.card} onClick={(e) => e.stopPropagation()}>
         <h2>{tarefa ? "Editar tarefa" : "Nova tarefa"}</h2>
         <input
@@ -96,9 +95,18 @@ function ModalTarefa({
           <option value="media">🟡Média</option>
           <option value="baixa">🟢Baixa</option>
         </select>
+        {erro && (
+          <p role="alert" style={{ color: "#EF4444", fontWeight: "bold" }}>
+            {erro}
+          </p>
+        )}
         <div className={styles.botoes}>
-          <button onClick={onFechar}>Cancelar</button>
-          <button onClick={handleSalvar}>Salvar</button>
+          <button onClick={onFechar} disabled={salvando}>
+            Cancelar
+          </button>
+          <button onClick={handleSalvar} disabled={salvando}>
+            {salvando ? "Salvando..." : "Salvar"}
+          </button>
         </div>
       </div>
     </div>
